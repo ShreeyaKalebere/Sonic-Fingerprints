@@ -5,14 +5,16 @@ from typing import Dict, List, Tuple, Any
 import numpy as np
 import soundfile as sf
 import librosa
-from audiomentations import Compose, PitchShift, TimeStretch, AddGaussianNoise
-
 from .metadata_schema import ALL_BODIES, BODY_TO_AUDIO_TYPE
 
-# Define the 3 specific augmentation transforms
-pitch_shifter = PitchShift(min_semitones=-2.0, max_semitones=2.0, p=1.0)
-time_stretcher = TimeStretch(min_rate=0.9, max_rate=1.1, p=1.0, leave_length_unchanged=True)
-noise_injector = AddGaussianNoise(min_amplitude=0.001, max_amplitude=0.012, p=1.0)
+try:
+    from audiomentations import Compose, PitchShift, TimeStretch, AddGaussianNoise
+    pitch_shifter = PitchShift(min_semitones=-2.0, max_semitones=2.0, p=1.0)
+    time_stretcher = TimeStretch(min_rate=0.9, max_rate=1.1, p=1.0, leave_length_unchanged=True)
+    noise_injector = AddGaussianNoise(min_amplitude=0.001, max_amplitude=0.012, p=1.0)
+except Exception:
+    Compose = PitchShift = TimeStretch = AddGaussianNoise = None
+    pitch_shifter = time_stretcher = noise_injector = None
 
 TARGET_SR = 32000
 WINDOW_SEC = 3.0
